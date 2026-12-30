@@ -26,7 +26,7 @@ local Config = {
     DisplayOrder = 999999,
 
     --// LOADING SPEED
-    TotalTime = 600,
+    TotalTime = 100,
     StartSlow = true,
     TipInterval = 8,
     CornerRadius = 28
