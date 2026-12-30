@@ -1,0 +1,583 @@
+--// SANTA HUB - PREMIUM LOADING SCREEN
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+--// CUSTOMIZATION
+local Config = {
+    HubName = "Santa Hub",
+    Subtitle = "PREMIUM INTERFACE",
+
+    Theme = Color3.fromRGB(34, 211, 238),
+    DarkTheme = Color3.fromRGB(21, 43, 73),
+    Background = Color3.fromRGB(11, 18, 32),
+    Profile = Color3.fromRGB(17, 28, 46),
+    Tip = Color3.fromRGB(20, 40, 59),
+    Bar = Color3.fromRGB(30, 41, 59),
+    Text = Color3.fromRGB(226, 232, 240),
+    Secondary = Color3.fromRGB(148, 163, 184),
+
+    Width = 850,
+    Height = 500,
+    DisplayOrder = 999999,
+
+    -- LOADING SPEED
+    TotalTime = 300,
+    SlowdownPower = 3,
+
+    TipInterval = 8,
+    CornerRadius = 28
+}
+
+--// LOADING MESSAGES
+local messages = {
+    {"Initializing interface...", "Preparing visual components..."},
+    {"Loading interface assets...", "Setting up the user interface..."},
+    {"Applying configuration...", "Preparing interface settings..."},
+    {"Finalizing initialization...", "Completing interface setup..."},
+    {"Waiting for initialization...", "Please wait a moment..."}
+}
+
+--// ROTATING TIPS
+local tips = {
+    "Please keep the application open while loading.",
+    "Preparing interface components...",
+    "Initializing visual resources...",
+    "Please wait while initialization is completed.",
+    "Preparing background elements...",
+    "Finalizing interface configuration...",
+    "Almost ready..."
+}
+
+--// REMOVE PREVIOUS GUI
+local oldGui = playerGui:FindFirstChild("SantaHubLoading")
+
+if oldGui then
+    oldGui:Destroy()
+end
+
+--// SCREEN GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "SantaHubLoading"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = Config.DisplayOrder
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Parent = playerGui
+
+--// FUNCTIONS
+local function round(obj, radius)
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, radius)
+    corner.Parent = obj
+end
+
+local function frame(parent, size, position, color)
+    local obj = Instance.new("Frame")
+    obj.Size = size
+    obj.Position = position
+    obj.BackgroundColor3 = color
+    obj.BorderSizePixel = 0
+    obj.Parent = parent
+    return obj
+end
+
+local function label(parent, content, size, position, font, textSize)
+    local obj = Instance.new("TextLabel")
+    obj.BackgroundTransparency = 1
+    obj.Size = size
+    obj.Position = position
+    obj.Text = content
+    obj.Font = font or Enum.Font.Gotham
+    obj.TextSize = textSize or 20
+    obj.TextColor3 = Config.Text
+    obj.TextXAlignment = Enum.TextXAlignment.Left
+    obj.Parent = parent
+    return obj
+end
+
+local function outline(obj, color, thickness, transparency)
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = color
+    stroke.Thickness = thickness
+    stroke.Transparency = transparency
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = obj
+    return stroke
+end
+
+local function tween(obj, duration, properties)
+    local animation = TweenService:Create(
+        obj,
+        TweenInfo.new(
+            duration,
+            Enum.EasingStyle.Quad,
+            Enum.EasingDirection.Out
+        ),
+        properties
+    )
+
+    animation:Play()
+    return animation
+end
+
+--// MAIN PANEL
+local main = frame(
+    gui,
+    UDim2.fromOffset(Config.Width, Config.Height),
+    UDim2.fromScale(0.5, 0.5),
+    Config.Background
+)
+
+main.AnchorPoint = Vector2.new(0.5, 0.5)
+main.ClipsDescendants = true
+
+round(main, Config.CornerRadius)
+
+--// RESPONSIVE SCALING
+local scale = Instance.new("UIScale")
+scale.Parent = main
+
+local camera = workspace.CurrentCamera
+
+local function resize()
+    if not camera then return end
+
+    local viewport = camera.ViewportSize
+
+    scale.Scale = math.min(
+        viewport.X / (Config.Width + 30),
+        viewport.Y / (Config.Height + 30),
+        1
+    )
+end
+
+resize()
+
+if camera then
+    camera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
+end
+
+--// HEADER
+local header = frame(
+    main,
+    UDim2.new(1, -8, 0, 74),
+    UDim2.fromOffset(4, 4),
+    Config.DarkTheme
+)
+
+round(header, 24)
+header.ClipsDescendants = true
+
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(
+        0, Color3.fromRGB(8, 47, 73)
+    ),
+    ColorSequenceKeypoint.new(
+        0.5, Color3.fromRGB(14, 116, 144)
+    ),
+    ColorSequenceKeypoint.new(
+        1, Color3.fromRGB(21, 43, 73)
+    )
+})
+
+gradient.Parent = header
+
+--// LOGO
+local logo = frame(
+    header,
+    UDim2.fromOffset(48, 48),
+    UDim2.fromOffset(18, 13),
+    Config.Background
+)
+
+round(logo, 24)
+outline(logo, Config.Theme, 1.5, 0.2)
+
+local logoText = label(
+    logo, "</>",
+    UDim2.fromScale(1, 1),
+    UDim2.fromOffset(0, 0),
+    Enum.Font.Code, 24
+)
+
+logoText.TextColor3 = Config.Theme
+logoText.TextXAlignment = Enum.TextXAlignment.Center
+
+--// HUB TITLE
+label(
+    header, Config.HubName,
+    UDim2.fromOffset(260, 45),
+    UDim2.fromOffset(80, 14),
+    Enum.Font.GothamBold, 32
+)
+
+local subtitle = label(
+    header, "// " .. Config.Subtitle,
+    UDim2.fromOffset(350, 30),
+    UDim2.fromOffset(320, 23),
+    Enum.Font.Code, 15
+)
+
+subtitle.TextColor3 = Config.Theme
+
+--// INITIALIZATION LABEL
+local initLabel = label(
+    main, "INITIALIZATION SEQUENCE / BUILD 01",
+    UDim2.fromOffset(520, 20),
+    UDim2.fromOffset(35, 83),
+    Enum.Font.Code, 13
+)
+
+initLabel.TextColor3 = Config.Secondary
+
+--// STATUS BADGE
+local badge = frame(
+    main,
+    UDim2.fromOffset(150, 24),
+    UDim2.fromOffset(665, 82),
+    Config.DarkTheme
+)
+
+round(badge, 12)
+outline(badge, Config.Theme, 1, 0.6)
+
+local badgeText = label(
+    badge, "● INITIALIZING",
+    UDim2.fromScale(1, 1),
+    UDim2.fromOffset(0, 0),
+    Enum.Font.Code, 12
+)
+
+badgeText.TextXAlignment = Enum.TextXAlignment.Center
+badgeText.TextColor3 = Config.Theme
+
+--// PLAYER PROFILE
+local profile = frame(
+    main,
+    UDim2.new(1, -60, 0, 130),
+    UDim2.fromOffset(30, 115),
+    Config.Profile
+)
+
+round(profile, 18)
+outline(profile, Config.Theme, 1.5, 0.6)
+
+--// PLAYER AVATAR
+local avatar = Instance.new("ImageLabel")
+avatar.BackgroundColor3 = Config.Bar
+avatar.Size = UDim2.fromOffset(100, 100)
+avatar.Position = UDim2.fromOffset(15, 15)
+avatar.BorderSizePixel = 0
+avatar.Parent = profile
+
+round(avatar, 50)
+outline(avatar, Config.Theme, 3, 0)
+
+task.spawn(function()
+    local success, image = pcall(function()
+        return Players:GetUserThumbnailAsync(
+            player.UserId,
+            Enum.ThumbnailType.HeadShot,
+            Enum.ThumbnailSize.Size100x100
+        )
+    end)
+
+    if success and avatar.Parent then
+        avatar.Image = image
+    end
+end)
+
+--// USERNAME
+label(
+    profile, "@" .. player.Name,
+    UDim2.fromOffset(620, 45),
+    UDim2.fromOffset(135, 25),
+    Enum.Font.GothamBold, 30
+)
+
+local profileSub = label(
+    profile, "CLIENT INITIALIZATION // " .. Config.HubName,
+    UDim2.fromOffset(620, 30),
+    UDim2.fromOffset(135, 73),
+    Enum.Font.Code, 19
+)
+
+profileSub.TextColor3 = Config.Secondary
+
+--// LOADING STATUS
+local status = label(
+    main, "● Initializing interface...",
+    UDim2.fromOffset(780, 35),
+    UDim2.fromOffset(40, 265),
+    Enum.Font.Gotham, 22
+)
+
+local detail = label(
+    main, "Preparing visual components...",
+    UDim2.fromOffset(780, 28),
+    UDim2.fromOffset(40, 300),
+    Enum.Font.Code, 17
+)
+
+detail.TextColor3 = Config.Secondary
+
+--// PROGRESS TITLE
+local progressTitle = label(
+    main, "INITIALIZATION PROGRESS",
+    UDim2.fromOffset(500, 22),
+    UDim2.fromOffset(40, 337),
+    Enum.Font.Code, 13
+)
+
+progressTitle.TextColor3 = Config.Secondary
+
+--// PERCENTAGE
+local percent = label(
+    main, "0%",
+    UDim2.fromOffset(160, 40),
+    UDim2.fromOffset(650, 320),
+    Enum.Font.GothamBold, 30
+)
+
+percent.TextColor3 = Config.Theme
+percent.TextXAlignment = Enum.TextXAlignment.Right
+
+--// PROGRESS BAR
+local bar = frame(
+    main,
+    UDim2.new(1, -80, 0, 38),
+    UDim2.fromOffset(40, 365),
+    Config.Bar
+)
+
+round(bar, 19)
+bar.ClipsDescendants = true
+
+--// INNER TRACK
+local track = frame(
+    bar,
+    UDim2.new(1, -6, 1, -6),
+    UDim2.fromOffset(3, 3),
+    Config.Bar
+)
+
+round(track, 16)
+track.ClipsDescendants = true
+
+--// LOADING FILL
+local fill = frame(
+    track,
+    UDim2.new(0, 0, 1, 0),
+    UDim2.fromOffset(0, 0),
+    Config.Theme
+)
+
+round(fill, 16)
+fill.Visible = false
+
+--// CYAN GRADIENT
+local fillGradient = Instance.new("UIGradient")
+fillGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(
+        0, Color3.fromRGB(14, 116, 144)
+    ),
+    ColorSequenceKeypoint.new(
+        0.5, Color3.fromRGB(6, 182, 212)
+    ),
+    ColorSequenceKeypoint.new(
+        1, Color3.fromRGB(103, 232, 249)
+    )
+})
+
+fillGradient.Parent = fill
+
+--// FOREGROUND BAR OUTLINE
+local barBorder = frame(
+    bar,
+    UDim2.fromScale(1, 1),
+    UDim2.fromOffset(0, 0),
+    Config.Bar
+)
+
+barBorder.BackgroundTransparency = 1
+barBorder.ZIndex = 10
+
+round(barBorder, 19)
+outline(barBorder, Config.Theme, 2, 0.3)
+
+--// BAR MARKERS
+for i = 1, 3 do
+    local marker = frame(
+        track,
+        UDim2.fromOffset(1, 18),
+        UDim2.new(i / 4, 0, 0.5, -9),
+        Config.Secondary
+    )
+
+    marker.BackgroundTransparency = 0.6
+    marker.ZIndex = 2
+end
+
+--// BOTTOM-RIGHT TIP POPUP
+local tip = frame(
+    main,
+    UDim2.fromOffset(540, 54),
+    UDim2.new(1, 550, 1, -70),
+    Config.Tip
+)
+
+tip.AnchorPoint = Vector2.new(1, 0)
+tip.Visible = false
+tip.ZIndex = 10
+
+round(tip, 12)
+outline(tip, Config.Theme, 1.5, 0.3)
+
+local tipText = label(
+    tip, "TIP: " .. tips[1],
+    UDim2.new(1, -24, 1, -8),
+    UDim2.fromOffset(12, 4),
+    Enum.Font.GothamMedium, 15
+)
+
+tipText.TextWrapped = true
+tipText.TextColor3 = Config.Theme
+tipText.ZIndex = 11
+
+--// TIP ANIMATION
+local tipShown = false
+
+local function showTip()
+    if tipShown then return end
+
+    tipShown = true
+    tip.Visible = true
+
+    tween(tip, 0.7, {
+        Position = UDim2.new(1, -20, 1, -70)
+    })
+
+    task.spawn(function()
+        local index = 1
+
+        while gui.Parent do
+            task.wait(Config.TipInterval)
+
+            if not gui.Parent then break end
+
+            index = index % #tips + 1
+
+            tween(tipText, 0.3, {
+                TextTransparency = 1
+            }).Completed:Wait()
+
+            if not gui.Parent then break end
+
+            tipText.Text = "TIP: " .. tips[index]
+
+            tween(tipText, 0.3, {
+                TextTransparency = 0
+            })
+        end
+    end)
+end
+
+--// FOREGROUND OUTLINE
+local border = frame(
+    main,
+    UDim2.fromScale(1, 1),
+    UDim2.fromOffset(0, 0),
+    Config.Background
+)
+
+border.BackgroundTransparency = 1
+border.ZIndex = 100
+border.Active = false
+
+round(border, Config.CornerRadius)
+outline(border, Config.Theme, 2, 0.4)
+
+--// CONTINUOUS SLOW LOADING SYSTEM
+-- No separate stages or easing resets.
+-- Speed gradually decreases throughout loading.
+
+local progress = 0
+local lastPercent = -1
+local finished = false
+
+local function updateVisuals(value)
+    progress = math.clamp(value, 0, 100)
+
+    fill.Visible = progress > 0
+    fill.Size = UDim2.new(progress / 100, 0, 1, 0)
+
+    local current = math.floor(progress)
+
+    if current ~= lastPercent then
+        lastPercent = current
+        percent.Text = current .. "%"
+
+        local stage = math.clamp(
+            math.ceil(math.max(current, 1) / 20),
+            1,
+            #messages
+        )
+
+        status.Text = "● " .. messages[stage][1]
+        detail.Text = messages[stage][2]
+
+        if current >= 98 then
+            status.Text = "● Finalizing initialization..."
+            detail.Text = "Waiting for initialization to complete..."
+        end
+    end
+
+    if current >= 98 and not tipShown then
+        showTip()
+    end
+end
+
+--// MAIN LOADING SEQUENCE
+task.spawn(function()
+    local elapsed = 0
+    local duration = math.max(Config.TotalTime, 1)
+    local power = math.max(Config.SlowdownPower, 1)
+
+    while elapsed < duration and gui.Parent do
+        local dt = RunService.RenderStepped:Wait()
+        elapsed = math.min(elapsed + dt, duration)
+
+        local alpha = elapsed / duration
+
+        -- Continuous slowdown curve
+        local eased = 1 - ((1 - alpha) ^ power)
+
+        updateVisuals(eased * 100)
+    end
+
+    if not gui.Parent then return end
+
+    --// COMPLETE
+    finished = true
+
+    updateVisuals(100)
+
+    status.Text = "● Initialization complete."
+    detail.Text = "Interface is ready."
+    badgeText.Text = "● COMPLETE"
+    percent.Text = "100%"
+
+    fill.Visible = true
+    fill.Size = UDim2.fromScale(1, 1)
+end)
+
+--// PERMANENT SCREEN
+-- No automatic closing.
+-- Progress stays at 100%.
+-- Tips continue rotating.
