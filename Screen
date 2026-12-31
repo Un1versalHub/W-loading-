@@ -26,8 +26,8 @@ local Config = {
     DisplayOrder = 999999,
 
     -- LOADING SPEED
-    TotalTime = 480,
-    UltraSlowTime = 360,
+    TotalTime = 120,
+    UltraSlowTime = 120,
     SlowdownPower = 5,
     MaxProgress = 99,
 
