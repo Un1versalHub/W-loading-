@@ -26,8 +26,9 @@ local Config = {
     DisplayOrder = 999999,
 
     -- LOADING SPEED
-    TotalTime = 300,
-    SlowdownPower = 3,
+    TotalTime = 120,       -- 2 minutes: 0–98%
+    UltraSlowTime = 360,   -- 6 minutes: 98–100%
+    SlowdownPower = 5,     -- Higher = slower at first
 
     TipInterval = 8,
     CornerRadius = 28
@@ -504,9 +505,6 @@ round(border, Config.CornerRadius)
 outline(border, Config.Theme, 2, 0.4)
 
 --// CONTINUOUS SLOW LOADING SYSTEM
--- No separate stages or easing resets.
--- Speed gradually decreases throughout loading.
-
 local progress = 0
 local lastPercent = -1
 local finished = false
@@ -545,20 +543,48 @@ end
 
 --// MAIN LOADING SEQUENCE
 task.spawn(function()
-    local elapsed = 0
     local duration = math.max(Config.TotalTime, 1)
+    local ultraSlowTime = math.max(Config.UltraSlowTime, 1)
     local power = math.max(Config.SlowdownPower, 1)
 
-    while elapsed < duration and gui.Parent do
-        local dt = RunService.RenderStepped:Wait()
-        elapsed = math.min(elapsed + dt, duration)
+    local start = os.clock()
 
-        local alpha = elapsed / duration
+    -- PHASE 1: 0% TO 98% (8 MINUTES)
+    while gui.Parent do
+        local elapsed = os.clock() - start
+        local alpha = math.clamp(elapsed / duration, 0, 1)
 
-        -- Continuous slowdown curve
-        local eased = 1 - ((1 - alpha) ^ power)
+        updateVisuals(alpha * 98)
 
-        updateVisuals(eased * 100)
+        if alpha >= 1 then
+            break
+        end
+
+        RunService.RenderStepped:Wait()
+    end
+
+    if not gui.Parent then return end
+
+    -- PHASE 2: 98% TO 100% (5 MINUTES)
+    -- Extremely slow at 98%, like it is stuck.
+    local slowStart = os.clock()
+
+    while gui.Parent do
+        local elapsed = os.clock() - slowStart
+        local alpha = math.clamp(elapsed / ultraSlowTime, 0, 1)
+
+        local slowProgress = 98 + (alpha ^ power) * 2
+
+        updateVisuals(slowProgress)
+
+        status.Text = "● Finalizing initialization..."
+        detail.Text = "Waiting for initialization to complete..."
+
+        if alpha >= 1 then
+            break
+        end
+
+        RunService.RenderStepped:Wait()
     end
 
     if not gui.Parent then return end
