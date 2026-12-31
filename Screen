@@ -410,8 +410,7 @@ end
 
 --// CREDITS
 local credits = label(
-    main,
-    "Credits: " .. Config.Credits,
+    main, "Credits: " .. Config.Credits,
     UDim2.fromOffset(350, 36),
     UDim2.fromOffset(40, 447),
     Enum.Font.GothamBold, 17
@@ -462,6 +461,7 @@ popup.ZIndex = 30
 round(popup, 18)
 outline(popup, Config.Theme, 2, 0.2)
 
+--// POPUP TITLE
 local popupTitle = label(
     popup, "Copy TikTok Link",
     UDim2.fromOffset(380, 30),
@@ -472,7 +472,7 @@ local popupTitle = label(
 popupTitle.ZIndex = 31
 popupTitle.TextColor3 = Config.Theme
 
---// READ-ONLY TIKTOK LINK
+--// SELECTABLE TIKTOK LINK
 local linkBox = Instance.new("TextBox")
 linkBox.Name = "TikTokLink"
 linkBox.Size = UDim2.fromOffset(400, 42)
@@ -483,18 +483,17 @@ linkBox.Text = Config.TikTok
 linkBox.TextSize = 15
 linkBox.Font = Enum.Font.Gotham
 linkBox.ClearTextOnFocus = false
-
---// PREVENT TEXT DELETION AND EDITING
-linkBox.TextEditable = false
-
+linkBox.TextEditable = true
+linkBox.MultiLine = false
 linkBox.ZIndex = 31
 linkBox.Parent = popup
 
 round(linkBox, 10)
 outline(linkBox, Config.Theme, 1, 0.4)
 
+--// INSTRUCTIONS
 local instruction = label(
-    popup, "Copy the link manually.",
+    popup, "Select and copy the link.",
     UDim2.fromOffset(250, 30),
     UDim2.fromOffset(20, 112),
     Enum.Font.Gotham, 14
@@ -520,46 +519,45 @@ close.Parent = popup
 round(close, 10)
 outline(close, Config.Theme, 1, 0.4)
 
---// OPEN COPY POPUP
+--// OPEN AND SELECT LINK
 tiktok.Activated:Connect(function()
     linkBox.Text = Config.TikTok
     overlay.Visible = true
+
+    task.wait(0.1)
+
+    if overlay.Visible then
+        linkBox:CaptureFocus()
+        linkBox.CursorPosition = #linkBox.Text + 1
+        linkBox.SelectionStart = 1
+    end
 end)
 
---// CLOSE COPY POPUP
+--// CLOSE POPUP
 close.Activated:Connect(function()
     linkBox:ReleaseFocus()
     overlay.Visible = false
 end)
 
 --// BUTTON HOVER EFFECT
-tiktok.MouseEnter:Connect(function()
-    tween(tiktok, 0.2, {
-        BackgroundColor3 = Config.Theme,
-        TextColor3 = Config.Background
-    })
-end)
+local function hoverEffect(button)
+    button.MouseEnter:Connect(function()
+        tween(button, 0.2, {
+            BackgroundColor3 = Config.Theme,
+            TextColor3 = Config.Background
+        })
+    end)
 
-tiktok.MouseLeave:Connect(function()
-    tween(tiktok, 0.2, {
-        BackgroundColor3 = Config.DarkTheme,
-        TextColor3 = Config.Theme
-    })
-end)
+    button.MouseLeave:Connect(function()
+        tween(button, 0.2, {
+            BackgroundColor3 = Config.DarkTheme,
+            TextColor3 = Config.Theme
+        })
+    end)
+end
 
-close.MouseEnter:Connect(function()
-    tween(close, 0.2, {
-        BackgroundColor3 = Config.Theme,
-        TextColor3 = Config.Background
-    })
-end)
-
-close.MouseLeave:Connect(function()
-    tween(close, 0.2, {
-        BackgroundColor3 = Config.DarkTheme,
-        TextColor3 = Config.Theme
-    })
-end)
+hoverEffect(tiktok)
+hoverEffect(close)
 
 --// TIP POPUP
 local tip = frame(
