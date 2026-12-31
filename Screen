@@ -9,7 +9,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 --// CUSTOMIZATION
 local Config = {
-    HubName = "Santa Hub",
+    HubName = "Santa Loader",
     Subtitle = "PREMIUM INTERFACE",
 
     Theme = Color3.fromRGB(34, 211, 238),
