@@ -26,9 +26,7 @@ local Config = {
     DisplayOrder = 999999,
 
     -- LOADING SPEED
-    TotalTime = 120,
-    UltraSlowTime = 120,
-    SlowdownPower = 5,
+    TotalTime = 120, -- 2 minutes
     MaxProgress = 99,
 
     TipInterval = 8,
@@ -518,48 +516,19 @@ connection = RunService.RenderStepped:Connect(function(dt)
     end
 
     local elapsed = os.clock() - start
-    local targetProgress
 
-    local duration = math.max(Config.TotalTime, 1)
-    local slowTime = math.max(Config.UltraSlowTime, 1)
-    local power = math.max(Config.SlowdownPower, 1)
-
-    if elapsed < duration then
-        -- PHASE 1: 0% TO 98%
-        local alpha = math.clamp(elapsed / duration, 0, 1)
-
-        targetProgress = alpha * 98
-    else
-        -- PHASE 2: 98% TO 99%
-        local slowElapsed = elapsed - duration
-
-        local alpha = math.clamp(
-            slowElapsed / slowTime,
-            0,
-            1
-        )
-
-        local eased = 1 - (1 - alpha) ^ power
-
-        targetProgress = 98 + eased
-    end
-
-    targetProgress = math.min(
-        targetProgress,
-        Config.MaxProgress
+    local alpha = math.clamp(
+        elapsed / Config.TotalTime,
+        0,
+        1
     )
 
-    --// SMOOTH BAR INTERPOLATION
+    local target = alpha * Config.MaxProgress
+
+    -- Smooth frame-by-frame animation
     local smoothing = 1 - math.exp(-8 * dt)
 
-    progress = progress
-        + (targetProgress - progress) * smoothing
-
-    progress = math.clamp(
-        progress,
-        0,
-        Config.MaxProgress
-    )
+    progress += (target - progress) * smoothing
 
     fill.Visible = progress > 0
     fill.Size = UDim2.fromScale(progress / 100, 1)
@@ -578,37 +547,33 @@ connection = RunService.RenderStepped:Connect(function(dt)
 
         status.Text = "● " .. messages[stage][1]
         detail.Text = messages[stage][2]
-
-        if current >= 98 then
-            status.Text = "● Finalizing initialization..."
-            detail.Text = "Waiting for initialization to complete..."
-            badgeText.Text = "● FINALIZING"
-        end
     end
 
     if current >= 98 and not tipShown then
         showTip()
     end
 
-    --// PERMANENT 99%
-    if elapsed >= duration + slowTime then
+    -- PERMANENTLY STAY AT 99%
+    if alpha >= 1 then
         progress = Config.MaxProgress
 
-        fill.Size = UDim2.fromScale(
-            Config.MaxProgress / 100,
-            1
-        )
+        fill.Visible = true
+        fill.Size = UDim2.fromScale(0.99, 1)
 
         percent.Text = "99%"
         status.Text = "● Finalizing initialization..."
         detail.Text = "Waiting for initialization to complete..."
         badgeText.Text = "● FINALIZING"
 
+        if not tipShown then
+            showTip()
+        end
+
         connection:Disconnect()
     end
 end)
 
 --// PERMANENT SCREEN
--- Progress stays at 99% forever.
+-- Loading stays at 99% forever.
 -- The screen never automatically closes.
 -- Tips continue rotating.
