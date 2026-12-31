@@ -12,8 +12,8 @@ local Config = {
     HubName = "Santa Hub",
     Subtitle = "PREMIUM INTERFACE",
 
-    TotalTime = 480,
-    UltraSlowTime = 360,
+    TotalTime = 120,
+    UltraSlowTime = 120,
     SlowdownPower = 5,
 
     MaxProgress = 0.99,
