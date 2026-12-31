@@ -9,8 +9,10 @@ local playerGui = player:WaitForChild("PlayerGui")
 
 --// CUSTOMIZATION
 local Config = {
-    HubName = "Santa Loader",
+    HubName = "Santa Hub",
     Subtitle = "PREMIUM INTERFACE",
+    Credits = "ScriptVortex",
+    TikTok = "https://www.tiktok.com/@bloxfruit4255",
 
     Theme = Color3.fromRGB(34, 211, 238),
     DarkTheme = Color3.fromRGB(21, 43, 73),
@@ -42,7 +44,6 @@ local messages = {
     {"Waiting for initialization...", "Please wait a moment..."}
 }
 
---// ROTATING TIPS
 local tips = {
     "Please keep the application open while loading.",
     "Preparing interface components...",
@@ -174,17 +175,10 @@ header.ClipsDescendants = true
 
 local gradient = Instance.new("UIGradient")
 gradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(
-        0, Color3.fromRGB(8, 47, 73)
-    ),
-    ColorSequenceKeypoint.new(
-        0.5, Color3.fromRGB(14, 116, 144)
-    ),
-    ColorSequenceKeypoint.new(
-        1, Color3.fromRGB(21, 43, 73)
-    )
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(8, 47, 73)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(14, 116, 144)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(21, 43, 73))
 })
-
 gradient.Parent = header
 
 --// LOGO
@@ -358,7 +352,6 @@ local bar = frame(
 round(bar, 19)
 bar.ClipsDescendants = true
 
---// INNER TRACK
 local track = frame(
     bar,
     UDim2.new(1, -6, 1, -6),
@@ -380,23 +373,15 @@ local fill = frame(
 round(fill, 16)
 fill.Visible = false
 
---// CYAN GRADIENT
 local fillGradient = Instance.new("UIGradient")
 fillGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(
-        0, Color3.fromRGB(14, 116, 144)
-    ),
-    ColorSequenceKeypoint.new(
-        0.5, Color3.fromRGB(6, 182, 212)
-    ),
-    ColorSequenceKeypoint.new(
-        1, Color3.fromRGB(103, 232, 249)
-    )
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(14, 116, 144)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(6, 182, 212)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(103, 232, 249))
 })
-
 fillGradient.Parent = fill
 
---// FOREGROUND BAR OUTLINE
+--// BAR OUTLINE
 local barBorder = frame(
     bar,
     UDim2.fromScale(1, 1),
@@ -423,11 +408,164 @@ for i = 1, 3 do
     marker.ZIndex = 2
 end
 
---// BOTTOM-RIGHT TIP POPUP
+--// CREDITS
+local credits = label(
+    main,
+    "Credits: " .. Config.Credits,
+    UDim2.fromOffset(350, 36),
+    UDim2.fromOffset(40, 447),
+    Enum.Font.GothamBold, 17
+)
+
+credits.TextColor3 = Config.Secondary
+
+--// COPY TIKTOK BUTTON
+local tiktok = Instance.new("TextButton")
+tiktok.Name = "CopyTikTok"
+tiktok.Size = UDim2.fromOffset(200, 36)
+tiktok.Position = UDim2.fromOffset(610, 447)
+tiktok.BackgroundColor3 = Config.DarkTheme
+tiktok.TextColor3 = Config.Theme
+tiktok.Text = "📋 Copy TikTok"
+tiktok.Font = Enum.Font.GothamBold
+tiktok.TextSize = 16
+tiktok.BorderSizePixel = 0
+tiktok.Parent = main
+
+round(tiktok, 12)
+outline(tiktok, Config.Theme, 1.5, 0.2)
+
+--// COPY POPUP BACKDROP
+local overlay = frame(
+    main,
+    UDim2.fromScale(1, 1),
+    UDim2.fromOffset(0, 0),
+    Color3.fromRGB(0, 0, 0)
+)
+
+overlay.BackgroundTransparency = 0.35
+overlay.ZIndex = 29
+overlay.Visible = false
+overlay.Active = true
+
+--// COPY POPUP
+local popup = frame(
+    overlay,
+    UDim2.fromOffset(440, 175),
+    UDim2.fromScale(0.5, 0.5),
+    Config.Profile
+)
+
+popup.AnchorPoint = Vector2.new(0.5, 0.5)
+popup.ZIndex = 30
+
+round(popup, 18)
+outline(popup, Config.Theme, 2, 0.2)
+
+local popupTitle = label(
+    popup, "Copy TikTok Link",
+    UDim2.fromOffset(380, 30),
+    UDim2.fromOffset(20, 12),
+    Enum.Font.GothamBold, 22
+)
+
+popupTitle.ZIndex = 31
+popupTitle.TextColor3 = Config.Theme
+
+--// READ-ONLY TIKTOK LINK
+local linkBox = Instance.new("TextBox")
+linkBox.Name = "TikTokLink"
+linkBox.Size = UDim2.fromOffset(400, 42)
+linkBox.Position = UDim2.fromOffset(20, 52)
+linkBox.BackgroundColor3 = Config.Background
+linkBox.TextColor3 = Config.Text
+linkBox.Text = Config.TikTok
+linkBox.TextSize = 15
+linkBox.Font = Enum.Font.Gotham
+linkBox.ClearTextOnFocus = false
+
+--// PREVENT TEXT DELETION AND EDITING
+linkBox.TextEditable = false
+
+linkBox.ZIndex = 31
+linkBox.Parent = popup
+
+round(linkBox, 10)
+outline(linkBox, Config.Theme, 1, 0.4)
+
+local instruction = label(
+    popup, "Copy the link manually.",
+    UDim2.fromOffset(250, 30),
+    UDim2.fromOffset(20, 112),
+    Enum.Font.Gotham, 14
+)
+
+instruction.TextColor3 = Config.Secondary
+instruction.ZIndex = 31
+
+--// CLOSE BUTTON
+local close = Instance.new("TextButton")
+close.Name = "ClosePopup"
+close.Size = UDim2.fromOffset(100, 34)
+close.Position = UDim2.fromOffset(320, 120)
+close.BackgroundColor3 = Config.DarkTheme
+close.TextColor3 = Config.Theme
+close.Text = "Close"
+close.Font = Enum.Font.GothamBold
+close.TextSize = 16
+close.BorderSizePixel = 0
+close.ZIndex = 31
+close.Parent = popup
+
+round(close, 10)
+outline(close, Config.Theme, 1, 0.4)
+
+--// OPEN COPY POPUP
+tiktok.Activated:Connect(function()
+    linkBox.Text = Config.TikTok
+    overlay.Visible = true
+end)
+
+--// CLOSE COPY POPUP
+close.Activated:Connect(function()
+    linkBox:ReleaseFocus()
+    overlay.Visible = false
+end)
+
+--// BUTTON HOVER EFFECT
+tiktok.MouseEnter:Connect(function()
+    tween(tiktok, 0.2, {
+        BackgroundColor3 = Config.Theme,
+        TextColor3 = Config.Background
+    })
+end)
+
+tiktok.MouseLeave:Connect(function()
+    tween(tiktok, 0.2, {
+        BackgroundColor3 = Config.DarkTheme,
+        TextColor3 = Config.Theme
+    })
+end)
+
+close.MouseEnter:Connect(function()
+    tween(close, 0.2, {
+        BackgroundColor3 = Config.Theme,
+        TextColor3 = Config.Background
+    })
+end)
+
+close.MouseLeave:Connect(function()
+    tween(close, 0.2, {
+        BackgroundColor3 = Config.DarkTheme,
+        TextColor3 = Config.Theme
+    })
+end)
+
+--// TIP POPUP
 local tip = frame(
     main,
     UDim2.fromOffset(540, 54),
-    UDim2.new(1, 550, 1, -70),
+    UDim2.new(1, 550, 1, -132),
     Config.Tip
 )
 
@@ -459,7 +597,7 @@ local function showTip()
     tip.Visible = true
 
     tween(tip, 0.7, {
-        Position = UDim2.new(1, -20, 1, -70)
+        Position = UDim2.new(1, -20, 1, -132)
     })
 
     task.spawn(function()
@@ -523,7 +661,7 @@ connection = RunService.RenderStepped:Connect(function(dt)
         1
     )
 
-    -- Smooth slowdown near 99%
+    --// Smooth slowdown near 99%
     local eased = TweenService:GetValue(
         alpha,
         Enum.EasingStyle.Quad,
@@ -532,7 +670,6 @@ connection = RunService.RenderStepped:Connect(function(dt)
 
     local target = eased * Config.MaxProgress
 
-    -- Frame-independent smoothing
     local smoothing = 1 - math.exp(
         -Config.Smoothness * dt
     )
@@ -545,13 +682,11 @@ connection = RunService.RenderStepped:Connect(function(dt)
         Config.MaxProgress
     )
 
-    -- Smooth progress bar movement
     fill.Visible = progress > 0
     fill.Size = UDim2.fromScale(progress / 100, 1)
 
     local current = math.floor(progress)
 
-    -- Update percentage and loading messages
     if current ~= lastPercent then
         lastPercent = current
         percent.Text = current .. "%"
@@ -566,12 +701,12 @@ connection = RunService.RenderStepped:Connect(function(dt)
         detail.Text = messages[stage][2]
     end
 
-    -- Show animated tips near 99%
+    --// Show tips near 99%
     if current >= 98 and not tipShown then
         showTip()
     end
 
-    -- Smoothly finish at 99%
+    --// Permanently stay at 99%
     if alpha >= 1 and progress >= Config.MaxProgress - 0.01 then
         progress = Config.MaxProgress
 
@@ -590,7 +725,3 @@ connection = RunService.RenderStepped:Connect(function(dt)
         connection:Disconnect()
     end
 end)
-
---// PERMANENT SCREEN
--- Smoothly reaches 99% and stays there forever.
--- Tips continue rotating.
