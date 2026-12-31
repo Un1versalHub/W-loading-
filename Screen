@@ -25,9 +25,9 @@ local Config = {
     Height = 500,
     DisplayOrder = 999999,
 
-    -- LOADING SPEED
-    TotalTime = 120, -- 2 minutes
+    TotalTime = 120,
     MaxProgress = 99,
+    Smoothness = 8,
 
     TipInterval = 8,
     CornerRadius = 28
@@ -523,18 +523,35 @@ connection = RunService.RenderStepped:Connect(function(dt)
         1
     )
 
-    local target = alpha * Config.MaxProgress
+    -- Smooth slowdown near 99%
+    local eased = TweenService:GetValue(
+        alpha,
+        Enum.EasingStyle.Quad,
+        Enum.EasingDirection.Out
+    )
 
-    -- Smooth frame-by-frame animation
-    local smoothing = 1 - math.exp(-8 * dt)
+    local target = eased * Config.MaxProgress
+
+    -- Frame-independent smoothing
+    local smoothing = 1 - math.exp(
+        -Config.Smoothness * dt
+    )
 
     progress += (target - progress) * smoothing
 
+    progress = math.clamp(
+        progress,
+        0,
+        Config.MaxProgress
+    )
+
+    -- Smooth progress bar movement
     fill.Visible = progress > 0
     fill.Size = UDim2.fromScale(progress / 100, 1)
 
     local current = math.floor(progress)
 
+    -- Update percentage and loading messages
     if current ~= lastPercent then
         lastPercent = current
         percent.Text = current .. "%"
@@ -549,18 +566,19 @@ connection = RunService.RenderStepped:Connect(function(dt)
         detail.Text = messages[stage][2]
     end
 
+    -- Show animated tips near 99%
     if current >= 98 and not tipShown then
         showTip()
     end
 
-    -- PERMANENTLY STAY AT 99%
-    if alpha >= 1 then
+    -- Smoothly finish at 99%
+    if alpha >= 1 and progress >= Config.MaxProgress - 0.01 then
         progress = Config.MaxProgress
 
         fill.Visible = true
-        fill.Size = UDim2.fromScale(0.99, 1)
+        fill.Size = UDim2.fromScale(progress / 100, 1)
 
-        percent.Text = "99%"
+        percent.Text = Config.MaxProgress .. "%"
         status.Text = "● Finalizing initialization..."
         detail.Text = "Waiting for initialization to complete..."
         badgeText.Text = "● FINALIZING"
@@ -574,6 +592,5 @@ connection = RunService.RenderStepped:Connect(function(dt)
 end)
 
 --// PERMANENT SCREEN
--- Loading stays at 99% forever.
--- The screen never automatically closes.
+-- Smoothly reaches 99% and stays there forever.
 -- Tips continue rotating.
